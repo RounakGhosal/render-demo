@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetes Prediction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .icon {
+            font-size: 1.2em;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .form-container {
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-icon {
+            color: #667eea;
+            cursor: help;
+            font-size: 0.9em;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s;
+            background: #f9f9f9;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+        
+        input:hover {
+            border-color: #b0b0b0;
+        }
+        
+        .unit {
+            color: #666;
+            font-weight: 500;
+            font-size: 0.95em;
+            min-width: 70px;
+        }
+        
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 35px;
+        }
+        
+        button {
+            padding: 16px 45px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-predict:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-predict:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-reset {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-reset:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .result {
+            margin-top: 35px;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+            animation: slideIn 0.5s;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result.positive {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            border: 3px solid #ef5350;
+        }
+        
+        .result.negative {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border: 3px solid #66bb6a;
+        }
+        
+        .result-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: bounce 0.6s;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .result-text {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .result.positive .result-text {
+            color: #c62828;
+        }
+        
+        .result.negative .result-text {
+            color: #2e7d32;
+        }
+        
+        .result-probability {
+            color: #555;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .result-description {
+            color: #666;
+            font-size: 1em;
+            line-height: 1.6;
+        }
+        
+        .error {
+            background: #ffebee;
+            border: 2px solid #ef5350;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .btn-container {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .input-wrapper {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .unit {
+                text-align: right;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="icon">🏥</span> Diabetes Predictor</h1>
+            <p class="subtitle">AI-powered health risk assessment</p>
+        </div>
+        
+        <form id="predictionForm">
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="age">
+                        Age
+                        <span class="info-icon" title="Patient's age in years">ℹ️</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="number" id="age" name="age" min="1" max="120" value="35" required>
+                        <span class="unit">years</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bmi">
+                        BMI (Body Mass Index)
+                        <span class="info-icon" title="Weight in kg / (Height in m)²">ℹ️</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="number" id="bmi" name="bmi" min="10" max="70" step="0.1" value="28.5" required>
+                        <span class="unit">kg/m²</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="glucose">
+                        Glucose Level
+                        <span class="info-icon" title="Blood glucose concentration">ℹ️</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="number" id="glucose" name="glucose" min="50" max="300" value="110" required>
+                        <span class="unit">mg/dL</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="blood_pressure">
+                        Blood Pressure
+                        <span class="info-icon" title="Diastolic blood pressure">ℹ️</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="number" id="blood_pressure" name="blood_pressure" min="40" max="150" value="78" required>
+                        <span class="unit">mm Hg</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="btn-container">
+                <button type="submit" class="btn-predict" id="predictBtn">
+                    <span>🔍</span> Predict Risk
+                </button>
+                <button type="button" class="btn-reset" onclick="resetForm()">
+                    <span>🔄</span> Reset
+                </button>
+            </div>
+        </form>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p class="loading-text">Analyzing patient data...</p>
+        </div>
+        
+        <div class="error" id="error"></div>
+        
+        <div class="result" id="result">
+            <div class="result-icon" id="resultIcon"></div>
+            <div class="result-text" id="resultText"></div>
+            <div class="result-probability" id="resultProb"></div>
+            <div class="result-description" id="resultDesc"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:5000/predict';
+        
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const predictBtn = document.getElementById('predictBtn');
+            const loadingDiv = document.getElementById('loading');
+            const resultDiv = document.getElementById('result');
+            const errorDiv = document.getElementById('error');
+            
+            const formData = {
+                age: parseFloat(document.getElementById('age').value),
+                bmi: parseFloat(document.getElementById('bmi').value),
+                glucose: parseFloat(document.getElementById('glucose').value),
+                blood_pressure: parseFloat(document.getElementById('blood_pressure').value)
+            };
+            
+            predictBtn.disabled = true;
+            loadingDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+            errorDiv.style.display = 'none';
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                loadingDiv.style.display = 'none';
+                predictBtn.disabled = false;
+                
+                const resultIcon = document.getElementById('resultIcon');
+                const resultText = document.getElementById('resultText');
+                const resultProb = document.getElementById('resultProb');
+                const resultDesc = document.getElementById('resultDesc');
+                
+                if (data.prediction === 1) {
+                    resultDiv.className = 'result positive';
+                    resultIcon.textContent = '⚠️';
+                    resultText.textContent = 'High Risk of Diabetes';
+                    resultProb.textContent = `Confidence: ${(data.probability * 100).toFixed(1)}%`;
+                    resultDesc.textContent = 'Based on your health metrics, the model indicates an elevated risk. Please consult with a healthcare professional for proper medical evaluation and guidance.';
+                } else {
+                    resultDiv.className = 'result negative';
+                    resultIcon.textContent = '✅';
+                    resultText.textContent = 'Low Risk of Diabetes';
+                    resultProb.textContent = `Confidence: ${((1 - data.probability) * 100).toFixed(1)}%`;
+                    resultDesc.textContent = 'Based on your health metrics, the model indicates a lower risk. However, maintaining a healthy lifestyle and regular check-ups are always recommended.';
+                }
+                
+                resultDiv.style.display = 'block';
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+            } catch (error) {
+                loadingDiv.style.display = 'none';
+                predictBtn.disabled = false;
+                errorDiv.textContent = `Error: ${error.message}. Please check if the Flask server is running at ${API_URL}`;
+                errorDiv.style.display = 'block';
+                console.error('Error:', error);
+            }
+        });
+        
+        function resetForm() {
+            document.getElementById('predictionForm').reset();
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('age').value = '35';
+            document.getElementById('bmi').value = '28.5';
+            document.getElementById('glucose').value = '110';
+            document.getElementById('blood_pressure').value = '78';
+        }
+    </script>
+</body>
+</html>
