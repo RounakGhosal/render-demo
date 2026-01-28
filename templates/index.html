@@ -397,15 +397,22 @@
     </div>
     
     <script>
-        const API_URL = 'http://localhost:5000/predict';
+    const API_URL = 'http://localhost:5000/predict';
+    
+    document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
         
-        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
+        try {
             const predictBtn = document.getElementById('predictBtn');
             const loadingDiv = document.getElementById('loading');
             const resultDiv = document.getElementById('result');
             const errorDiv = document.getElementById('error');
+            
+            // Verify elements exist
+            if (!loadingDiv || !resultDiv || !errorDiv) {
+                console.error('Required elements not found');
+                return;
+            }
             
             const formData = {
                 age: parseFloat(document.getElementById('age').value),
@@ -419,64 +426,69 @@
             resultDiv.style.display = 'none';
             errorDiv.style.display = 'none';
             
-            try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(formData)
-                });
-                
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                
-                const data = await response.json();
-                
-                loadingDiv.style.display = 'none';
-                predictBtn.disabled = false;
-                
-                const resultIcon = document.getElementById('resultIcon');
-                const resultText = document.getElementById('resultText');
-                const resultProb = document.getElementById('resultProb');
-                const resultDesc = document.getElementById('resultDesc');
-                
-                if (data.prediction === 1) {
-                    resultDiv.className = 'result positive';
-                    resultIcon.textContent = '⚠️';
-                    resultText.textContent = 'High Risk of Diabetes';
-                    resultProb.textContent = `Confidence: ${(data.probability * 100).toFixed(1)}%`;
-                    resultDesc.textContent = 'Based on your health metrics, the model indicates an elevated risk. Please consult with a healthcare professional for proper medical evaluation and guidance.';
-                } else {
-                    resultDiv.className = 'result negative';
-                    resultIcon.textContent = '✅';
-                    resultText.textContent = 'Low Risk of Diabetes';
-                    resultProb.textContent = `Confidence: ${((1 - data.probability) * 100).toFixed(1)}%`;
-                    resultDesc.textContent = 'Based on your health metrics, the model indicates a lower risk. However, maintaining a healthy lifestyle and regular check-ups are always recommended.';
-                }
-                
-                resultDiv.style.display = 'block';
-                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                
-            } catch (error) {
-                loadingDiv.style.display = 'none';
-                predictBtn.disabled = false;
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            loadingDiv.style.display = 'none';
+            predictBtn.disabled = false;
+            
+            const resultIcon = document.getElementById('resultIcon');
+            const resultText = document.getElementById('resultText');
+            const resultProb = document.getElementById('resultProb');
+            const resultDesc = document.getElementById('resultDesc');
+            
+            if (data.prediction === 1) {
+                resultDiv.className = 'result positive';
+                resultIcon.textContent = '⚠️';
+                resultText.textContent = 'High Risk of Diabetes';
+                resultProb.textContent = `Confidence: ${(data.probability * 100).toFixed(1)}%`;
+                resultDesc.textContent = 'Based on your health metrics, the model indicates an elevated risk. Please consult with a healthcare professional for proper medical evaluation and guidance.';
+            } else {
+                resultDiv.className = 'result negative';
+                resultIcon.textContent = '✅';
+                resultText.textContent = 'Low Risk of Diabetes';
+                resultProb.textContent = `Confidence: ${((1 - data.probability) * 100).toFixed(1)}%`;
+                resultDesc.textContent = 'Based on your health metrics, the model indicates a lower risk. However, maintaining a healthy lifestyle and regular check-ups are always recommended.';
+            }
+            
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+        } catch (error) {
+            const loadingDiv = document.getElementById('loading');
+            const predictBtn = document.getElementById('predictBtn');
+            const errorDiv = document.getElementById('error');
+            
+            if (loadingDiv) loadingDiv.style.display = 'none';
+            if (predictBtn) predictBtn.disabled = false;
+            if (errorDiv) {
                 errorDiv.textContent = `Error: ${error.message}. Please check if the Flask server is running at ${API_URL}`;
                 errorDiv.style.display = 'block';
-                console.error('Error:', error);
             }
-        });
-        
-        function resetForm() {
-            document.getElementById('predictionForm').reset();
-            document.getElementById('result').style.display = 'none';
-            document.getElementById('error').style.display = 'none';
-            document.getElementById('age').value = '35';
-            document.getElementById('bmi').value = '28.5';
-            document.getElementById('glucose').value = '110';
-            document.getElementById('blood_pressure').value = '78';
+            console.error('Error:', error);
         }
-    </script>
+    });
+    
+    function resetForm() {
+        document.getElementById('predictionForm').reset();
+        document.getElementById('result').style.display = 'none';
+        document.getElementById('error').style.display = 'none';
+        document.getElementById('age').value = '35';
+        document.getElementById('bmi').value = '28.5';
+        document.getElementById('glucose').value = '110';
+        document.getElementById('blood_pressure').value = '78';
+    }
+</script>
 </body>
 </html>
